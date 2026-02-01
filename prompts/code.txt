@@ -1,0 +1,3 @@
+Write a Python program that reads a CSV file, removes duplicate rows, normalizes column names, and exports the result.
+
+Include comments and type hints.

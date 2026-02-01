@@ -1,0 +1,9 @@
+Write a detailed explanation of how a neural network is trained using gradient descent. Include:
+
+- explanation of weights
+- backpropagation
+- learning rate
+- overfitting
+
+At least 600 words.
+
