@@ -1,20 +1,69 @@
 #!/bin/bash
 
-MODELS=("mistral:7b-instruct-v0.2-q4_0" "qwen3:14b" "qwen3-coder:30b")
-PROMPTS=("short.txt" "medium.txt" "long.txt" "code.txt" "logic.txt")
+if [ "$#" -ne 2 ]; then
+  echo "Usage: $0 <model> <prompt_file>"
+  exit 1
+fi
 
-for model in "${MODELS[@]}"
-do
-  echo "===== Testing $model ====="
+MODEL=$1
+PROMPT_FILE=$2
 
-  for prompt in "${PROMPTS[@]}"
-  do
-    echo "Running $prompt"
+if [ ! -f "prompts/$PROMPT_FILE" ]; then
+  echo "Prompt file prompts/$PROMPT_FILE does not exist"
+  exit 1
+fi
 
-    /usr/bin/time -l \
-      OLLAMA_DEBUG=1 ollama run $model "$(cat prompts/$prompt)" \
-      > results/$(echo $model | tr ':' '_')_${prompt}.txt \
-      2> logs/$(echo $model | tr ':' '_')_${prompt}_stats.txt
-  done
-done
+TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+
+SAFE_MODEL=$(echo $MODEL | tr ':' '_')
+SAFE_PROMPT=$(echo $PROMPT_FILE | sed 's/\.[^.]*$//')
+
+RUN_DIR="results/${TIMESTAMP}-${SAFE_MODEL}-${SAFE_PROMPT}"
+
+mkdir -p "$RUN_DIR"
+
+RESULT_FILE="${RUN_DIR}/output.txt"
+STATS_FILE="${RUN_DIR}/ollama_stats.txt"
+SYS_FILE="${RUN_DIR}/system_metrics.csv"
+META_FILE="${RUN_DIR}/meta.txt"
+
+echo "Benchmark run metadata" > "$META_FILE"
+echo "Timestamp: $TIMESTAMP" >> "$META_FILE"
+echo "Model: $MODEL" >> "$META_FILE"
+echo "Prompt: $PROMPT_FILE" >> "$META_FILE"
+echo "" >> "$META_FILE"
+
+echo "Running benchmark:"
+echo "Model:  $MODEL"
+echo "Prompt: $PROMPT_FILE"
+echo "Output directory: $RUN_DIR"
+echo ""
+
+# Start system logger
+./scripts/system_logger.sh "$SYS_FILE" &
+LOGGER_PID=$!
+
+echo "System logger started (PID $LOGGER_PID)"
+
+START_TIME=$(date +%s)
+
+OLLAMA_DEBUG=1 /usr/bin/time -l \
+  ollama run "$MODEL" "$(cat prompts/$PROMPT_FILE)" \
+  > "$RESULT_FILE" \
+  2> "$STATS_FILE"
+
+END_TIME=$(date +%s)
+
+# Stop logger
+kill $LOGGER_PID
+
+DURATION=$((END_TIME - START_TIME))
+
+echo "Total duration: ${DURATION}s" >> "$META_FILE"
+
+echo ""
+echo "Benchmark complete!"
+echo "Duration: ${DURATION}s"
+echo ""
+echo "All results stored i
 
