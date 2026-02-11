@@ -16,7 +16,7 @@ fi
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 
 SAFE_MODEL=$(echo $MODEL | tr ':' '_')
-SAFE_PROMPT=$(echo $PROMPT_FILE | sed 's/\.[^.]*$//')
+SAFE_PROMPT=$(basename "$PROMPT_FILE" | sed 's/\.[^.]*$//')
 
 RUN_DIR="results/${TIMESTAMP}-${SAFE_MODEL}-${SAFE_PROMPT}"
 
@@ -40,7 +40,7 @@ echo "Output directory: $RUN_DIR"
 echo ""
 
 # Start system logger
-./scripts/system_logger.sh "$SYS_FILE" &
+./scripts/system-logger-apple-silicon.sh "$SYS_FILE" &
 LOGGER_PID=$!
 
 echo "System logger started (PID $LOGGER_PID)"
@@ -66,4 +66,3 @@ echo "Benchmark complete!"
 echo "Duration: ${DURATION}s"
 echo ""
 echo "All results stored i
-
