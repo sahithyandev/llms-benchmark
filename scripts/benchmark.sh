@@ -25,6 +25,7 @@ mkdir -p "$RUN_DIR"
 RESULT_FILE="${RUN_DIR}/output.txt"
 STATS_FILE="${RUN_DIR}/ollama_stats.txt"
 SYS_FILE="${RUN_DIR}/system_metrics.csv"
+POWER_FILE="${RUN_DIR}/powermetrics.log"
 META_FILE="${RUN_DIR}/meta.txt"
 
 echo "Benchmark run metadata" > "$META_FILE"
@@ -40,15 +41,16 @@ echo "Output directory: $RUN_DIR"
 echo ""
 
 # Start system logger
-./scripts/system-logger-apple-silicon.sh "$SYS_FILE" &
+./scripts/system-logger-apple-silicon.sh "$POWER_FILE" &
 LOGGER_PID=$!
 
 echo "System logger started (PID $LOGGER_PID)"
 
 START_TIME=$(date +%s)
 
-OLLAMA_DEBUG=1 /usr/bin/time -l \
+/usr/bin/time -l \
   ollama run "$MODEL" "$(cat $PROMPT_FILE)" \
+  | sed 's/\x1b\[[0-9;]*m//g' \
   > "$RESULT_FILE" \
   2> "$STATS_FILE"
 
@@ -65,4 +67,4 @@ echo ""
 echo "Benchmark complete!"
 echo "Duration: ${DURATION}s"
 echo ""
-echo "All results stored i
+echo "All results stored in $RUN_DIR"
