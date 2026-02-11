@@ -8,8 +8,8 @@ fi
 MODEL=$1
 PROMPT_FILE=$2
 
-if [ ! -f "prompts/$PROMPT_FILE" ]; then
-  echo "Prompt file prompts/$PROMPT_FILE does not exist"
+if [ ! -f "$PROMPT_FILE" ]; then
+  echo "Prompt file $PROMPT_FILE does not exist"
   exit 1
 fi
 
@@ -48,7 +48,7 @@ echo "System logger started (PID $LOGGER_PID)"
 START_TIME=$(date +%s)
 
 OLLAMA_DEBUG=1 /usr/bin/time -l \
-  ollama run "$MODEL" "$(cat prompts/$PROMPT_FILE)" \
+  ollama run "$MODEL" "$(cat $PROMPT_FILE)" \
   > "$RESULT_FILE" \
   2> "$STATS_FILE"
 
