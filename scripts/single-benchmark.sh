@@ -41,7 +41,7 @@ echo "Output directory: $RUN_DIR"
 echo ""
 
 # Start system logger
-sudo ./scripts/system-logger-apple-silicon.sh "$POWER_FILE" &
+./scripts/system-logger-apple-silicon.sh "$POWER_FILE" > "${RUN_DIR}/powermetrics_start.log" 2>&1 &
 LOGGER_PID=$!
 
 echo "System logger started (PID $LOGGER_PID)"

@@ -19,8 +19,8 @@ MODE=$1
 VALUE=$2
 
 # Check if benchmark script exists
-if [ ! -f "./scripts/benchmark.sh" ]; then
-  echo "Error: benchmark.sh not found in ./scripts/"
+if [ ! -f "./scripts/single-benchmark.sh" ]; then
+  echo "Error: single-benchmark.sh not found in ./scripts/"
   exit 1
 fi
 
@@ -64,9 +64,9 @@ if [ "$MODE" = "--model" ]; then
     # Check if script requires sudo and we're not root
     if [ "$EUID" -ne 0 ]; then
       echo "Attempting to run with sudo..."
-      sudo ./scripts/benchmark.sh "$MODEL" "$prompt_file"
+      sudo ./scripts/single-benchmark.sh "$MODEL" "$prompt_file"
     else
-      ./scripts/benchmark.sh "$MODEL" "$prompt_file"
+      ./scripts/single-benchmark.sh "$MODEL" "$prompt_file"
     fi
     
     if [ $? -eq 0 ]; then
@@ -107,9 +107,9 @@ elif [ "$MODE" = "--prompt" ]; then
     # Check if script requires sudo and we're not root
     if [ "$EUID" -ne 0 ]; then
       echo "Attempting to run with sudo..."
-      sudo ./scripts/benchmark.sh "$model" "$PROMPT_FILE"
+      sudo ./scripts/single-benchmark.sh "$model" "$PROMPT_FILE"
     else
-      ./scripts/benchmark.sh "$model" "$PROMPT_FILE"
+      ./scripts/single-benchmark.sh "$model" "$PROMPT_FILE"
     fi
     
     if [ $? -eq 0 ]; then
