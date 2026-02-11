@@ -41,7 +41,7 @@ echo "Output directory: $RUN_DIR"
 echo ""
 
 # Start system logger
-./scripts/system-logger-apple-silicon.sh "$POWER_FILE" &
+sudo ./scripts/system-logger-apple-silicon.sh "$POWER_FILE" &
 LOGGER_PID=$!
 
 echo "System logger started (PID $LOGGER_PID)"
@@ -63,8 +63,35 @@ DURATION=$((END_TIME - START_TIME))
 
 echo "Total duration: ${DURATION}s" >> "$META_FILE"
 
+# Extract timing stats for JSON output
+if [ -f "$STATS_FILE" ] && [ -s "$STATS_FILE" ]; then
+  REAL_TIME=$(grep -E "^[ ]*[0-9.]+\s+real" "$STATS_FILE" | awk '{print $1}' || echo "0")
+  MAX_MEMORY=$(grep "maximum resident set size" "$STATS_FILE" | awk '{print $1}' || echo "0")
+else
+  REAL_TIME="0"
+  MAX_MEMORY="0"
+fi
+
+# Create JSON summary for easy visualization
+JSON_FILE="${RUN_DIR}/benchmark_data.json"
+cat > "$JSON_FILE" << EOF
+{
+  "timestamp": "$TIMESTAMP",
+  "model": "$MODEL",
+  "prompt_file": "$PROMPT_FILE",
+  "duration_seconds": $DURATION,
+  "real_time_seconds": $REAL_TIME,
+  "max_memory_bytes": $MAX_MEMORY,
+  "output_file": "output.txt",
+  "stats_file": "ollama_stats.txt",
+  "powermetrics_file": "powermetrics.log",
+  "system_metrics_file": "system_metrics.csv"
+}
+EOF
+
 echo ""
 echo "Benchmark complete!"
 echo "Duration: ${DURATION}s"
 echo ""
 echo "All results stored in $RUN_DIR"
+echo "JSON data saved to $JSON_FILE"
